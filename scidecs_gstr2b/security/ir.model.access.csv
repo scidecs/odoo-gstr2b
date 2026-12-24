@@ -1,2 +1,13 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_gstr2b_usage_settings,gstr2b.usage.settings,model_gstr2b_usage_settings,base.group_system,1,1,1,1
+access_gstr2b_usage_settings,gstr2b.usage.settings system,model_gstr2b_usage_settings,base.group_system,1,1,1,1
+access_gstr2b_return_readonly,gstr2b.return readonly,model_gstr2b_return,account.group_account_readonly,1,0,0,0
+access_gstr2b_return_invoice,gstr2b.return invoice,model_gstr2b_return,account.group_account_invoice,1,1,1,0
+access_gstr2b_return_manager,gstr2b.return manager,model_gstr2b_return,account.group_account_manager,1,1,1,1
+access_gstr2b_line_readonly,gstr2b.line readonly,model_gstr2b_line,account.group_account_readonly,1,0,0,0
+access_gstr2b_line_invoice,gstr2b.line invoice,model_gstr2b_line,account.group_account_invoice,1,1,1,1
+access_gstr2b_followup_readonly,gstr2b.followup readonly,model_gstr2b_followup,account.group_account_readonly,1,0,0,0
+access_gstr2b_followup_invoice,gstr2b.followup invoice,model_gstr2b_followup,account.group_account_invoice,1,1,1,1
+access_gstr2b_import_invoice,gstr2b.import invoice,model_gstr2b_import,account.group_account_invoice,1,1,1,1
+access_gstr2b_link_invoice,gstr2b.link invoice,model_gstr2b_link,account.group_account_invoice,1,1,1,1
+access_gstr2b_ignore_invoice,gstr2b.ignore invoice,model_gstr2b_ignore,account.group_account_invoice,1,1,1,1
+access_gstr2b_export_invoice,gstr2b.export invoice,model_gstr2b_export,account.group_account_invoice,1,1,1,1

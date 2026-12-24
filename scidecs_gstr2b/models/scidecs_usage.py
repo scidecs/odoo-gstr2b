@@ -156,7 +156,13 @@ class ScidecsUsage(models.AbstractModel):
     @api.model
     def _stats(self):
         """Record counts for this app. Never names, amounts or other business data."""
-        return {}
+        return {
+            "statements": self._count("gstr2b.return"),
+            "documents": self._count("gstr2b.line", [("in_file", "=", True)]),
+            "results": self._count_by("gstr2b.line", "status"),
+            "linked_by_hand": self._count("gstr2b.line", [("link_method", "=", "manual")]),
+            "vendor_followups": self._count("gstr2b.followup"),
+        }
 
     # ------------------------------------------------------------------ payload
     @api.model
