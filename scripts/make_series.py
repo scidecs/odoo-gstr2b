@@ -21,6 +21,11 @@ if series == "20":  # Odoo 20 replaced ir.model.access and ir.rule with ir.acces
 else:
     (mod / "security/ir.access.csv").unlink()
 man.write_text(text)
+if series == "20":  # Font Awesome is gone; icons have Material names
+    icons = {"check": "check", "exclamation-triangle": "warning", "question": "help", "book": "book",
+             "file-o": "description", "envelope-o": "mail", "times": "close", "link": "link"}
+    for f in (mod / "views").glob("*.xml"):
+        f.write_text(re.sub(r'icon="fa-([a-z-]+)"', lambda m: 'icon="%s"' % icons[m.group(1)], f.read_text()))
 if series == "17":  # list views were called tree, and env._ and <chatter/> did not exist
     def modes(m):
         return m.group(1) + re.sub(r"\blist\b", "tree", m.group(2)) + m.group(3)
@@ -33,6 +38,8 @@ if series == "17":  # list views were called tree, and env._ and <chatter/> did 
         t = re.sub(r'(\b(?:mode|view_mode)=")([^"]*)(")', modes, t)
         t = re.sub(r'(\bexpr=")([^"]*)(")', lambda m: m.group(1) + re.sub(r"(/)list\b", r"\1tree", m.group(2)) + m.group(3), t)
         t = re.sub(r"<chatter\b[^>]*/>", '<div class="oe_chatter"><field name="message_follower_ids"/><field name="message_ids"/></div>', t)
+        # A scheduled job stops after one call unless numbercall says otherwise.
+        t = re.sub(r'(<record [^>]*model="ir\.cron">)', r'\1<field name="numbercall">-1</field>', t)
         t = t.replace('t-name="card"', 't-name="kanban-box"')
         if t != o:
             f.write_text(t)

@@ -29,7 +29,7 @@ class Gstr2bExport(models.TransientModel):
         ret = self.return_id
         check_access(ret, "read")
         self.write({
-            "file": base64.b64encode(self._workbook()),
+            "file": base64.b64encode(self._workbook()).decode(),
             "filename": "GSTR-2B_%s_%s.xlsx" % (re.sub(r"\W", "", ret.gstin), ret.period),
         })
         return {

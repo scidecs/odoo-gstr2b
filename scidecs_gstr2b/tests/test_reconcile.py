@@ -3,13 +3,14 @@ import base64
 import io
 import zipfile
 
-from openpyxl import load_workbook
+from lxml import etree
 
 from odoo import Command, fields
 from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import new_test_user, tagged
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
+from ..models.compat import file_bytes
 from .test_parser import OWN, doc, statement, supplier
 
 V1 = "24ABCPM8965E1ZE"  # same state: CGST + SGST
@@ -53,7 +54,7 @@ class TestReconcile(AccountTestInvoicingCommon):
         return move
 
     def load(self, content, name="2b.json", env=None, **vals):
-        wizard = (env or self.env)["gstr2b.import"].create({"file": base64.b64encode(content), "filename": name, **vals})
+        wizard = (env or self.env)["gstr2b.import"].create({"file": base64.b64encode(content).decode(), "filename": name, **vals})
         action = wizard.action_import()
         return self.Return.browse(action["res_id"]) if action.get("res_id") else self.Return.search([])
 
@@ -364,14 +365,14 @@ class TestReconcile(AccountTestInvoicingCommon):
         ret = self.load(statement(docdata={"b2b": [supplier(V1, [doc("E1", "05-04-2026", 10.55, cgst=1, sgst=1)])]}))
         action = ret.action_export()
         export = self.env["gstr2b.export"].browse(int(action["url"].split("/")[4]))
-        book = load_workbook(io.BytesIO(base64.b64decode(export.file)))
-        self.assertEqual(book.sheetnames[:2], ["Summary", "All"])
-        rows = list(book["All"].iter_rows(values_only=True))
-        self.assertEqual(len(rows), 3)
-        self.assertIn(10.55, [v for row in rows for v in row])
-        cells = [c for row in book["All"].iter_rows() for c in row if isinstance(c.value, str) and c.value.startswith("=")]
-        self.assertTrue(cells)
-        self.assertTrue(all(c.data_type == "s" for c in cells), "Text from vendors never becomes a formula")
+        with zipfile.ZipFile(io.BytesIO(file_bytes(export.file))) as book:
+            workbook, strings, sheet = (etree.fromstring(book.read("xl/%s.xml" % name)) for name in (
+                "workbook", "sharedStrings", "worksheets/sheet2"))
+        self.assertEqual(workbook.xpath("//*[local-name()='sheet']/@name")[:2], ["Summary", "All"])
+        self.assertEqual(len(sheet.xpath("//*[local-name()='row']")), 3)
+        self.assertIn(10.55, [float(v) for v in sheet.xpath("//*[local-name()='c'][not(@t)]/*[local-name()='v']/text()")])
+        self.assertIn("=1+1", strings.xpath("//*[local-name()='t']/text()"))
+        self.assertFalse(sheet.xpath("//*[local-name()='f']"), "Text from vendors never becomes a formula")
 
     # ------------------------------------------------------------------ rights and companies
     def test_access_rights(self):
@@ -420,6 +421,7 @@ class TestReconcile(AccountTestInvoicingCommon):
     def test_branch_with_the_same_gstin(self):
         branch = self.env["res.company"].create({
             "name": "Branch", "parent_id": self.company.id, "country_id": self.env.ref("base.in").id, "vat": OWN})
+        self.env.cr.precommit.run()  # Odoo gives the branch its chart of accounts at this point
         self.env.user.company_ids |= branch
         bill = self.bill(self.v1, "BB1", "2026-04-05", 1000, self.gst18, company=branch)
         self.assertEqual(bill.company_id, branch)
@@ -436,6 +438,12 @@ class TestReconcile(AccountTestInvoicingCommon):
         may = self.load(statement("052026"))
         self.assertEqual((may.amount_tolerance, may.date_tolerance), (5, 9))
         self.assertEqual(may.matched_on.date(), fields.Date.today())
+
+    def test_scheduled_jobs_do_not_stop(self):
+        jobs = self.env["ir.cron"].with_context(active_test=False).search([("model_id.model", "=like", "gstr2b.%")])
+        self.assertTrue(jobs)
+        if "numbercall" in jobs._fields:  # Odoo 17 switches a job off after this many calls
+            self.assertEqual(set(jobs.mapped("numbercall")), {-1})
 
     def test_usage_counts_only(self):
         self.load(statement(docdata={"b2b": [supplier(V1, [doc("U1", "05-04-2026", 10)])]}))

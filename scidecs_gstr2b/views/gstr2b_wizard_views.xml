@@ -11,7 +11,7 @@
                 </p>
                 <group>
                     <field name="filename" invisible="1"/>
-                    <field name="file" filename="filename" options="{'accepted_file_extensions': '.json,.zip'}"/>
+                    <field name="file" required="1" filename="filename" options="{'accepted_file_extensions': '.json,.zip'}"/>
                     <field name="is_part"/>
                 </group>
                 <footer>

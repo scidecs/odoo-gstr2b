@@ -1,12 +1,11 @@
 # -*- coding: utf-8 -*-
-import base64
 import io
 import zipfile
 
 from odoo import fields, models
 from odoo.exceptions import UserError
 
-from ..models.compat import check_access, translator
+from ..models.compat import check_access, file_bytes, translator
 from ..models import parser
 
 MAX_FILE = 100 * 1024 * 1024
@@ -17,7 +16,7 @@ class Gstr2bImport(models.TransientModel):
     _name = "gstr2b.import"
     _description = "Import GSTR-2B"
 
-    file = fields.Binary(string="GSTR-2B File", required=True, attachment=False)
+    file = fields.Binary(string="GSTR-2B File", attachment=False)
     filename = fields.Char()
     is_part = fields.Boolean(
         string="This is one part of a larger statement",
@@ -27,7 +26,7 @@ class Gstr2bImport(models.TransientModel):
     def _json_files(self):
         """[(name, bytes)] of the uploaded JSON, or of every JSON in the uploaded ZIP."""
         self.ensure_one()
-        content = base64.b64decode(self.file or b"")
+        content = file_bytes(self.file)
         if len(content) > MAX_FILE:
             raise UserError(self.env._("The file is larger than 100 MB."))
         if content[:2] != b"PK":

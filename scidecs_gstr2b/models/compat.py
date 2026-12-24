@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 """Small shims so one code base installs on Odoo 17, 18, 19 and 20."""
+import base64
+
 from odoo import _, models, release
 
 ODOO_MAJOR = int(str(release.version_info[0]).split("~")[-1].split(".")[0])
@@ -32,6 +34,11 @@ def check_access(records, operation):
     else:
         records.check_access_rights(operation)
         records.check_access_rule(operation)
+
+
+def file_bytes(value):
+    """Content of a Binary field: base64 up to Odoo 19, an object with the content itself on Odoo 20."""
+    return value.content if hasattr(value, "content") else base64.b64decode(value or b"")
 
 
 def translator(env):
