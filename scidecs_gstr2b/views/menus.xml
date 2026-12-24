@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_scidecs_gstr2b_root" name="GSTR-2B" sequence="90"
+              web_icon="scidecs_gstr2b,static/description/icon.png"/>
+</odoo>
