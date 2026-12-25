@@ -12,7 +12,7 @@ draft per vendor. Your bills are only read, never changed. Free, for Odoo 17, 18
 Not yet tried with a real file from the GST portal: tested with files we made ourselves. Compare your first month with the
 portal. A file the app does not recognise is refused with a clear message, never imported in part.
 """,
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "category": "Accounting",
     "author": "Scidecs",
     "maintainer": "Scidecs",
