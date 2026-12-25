@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gstr2b_return_list" model="ir.ui.view">
+        <field name="name">gstr2b.return.list</field>
+        <field name="model">gstr2b.return</field>
+        <field name="arch" type="xml">
+            <tree create="0">
+                <header>
+                    <button name="action_import" type="object" string="Import GSTR-2B" class="btn-primary" display="always"
+                            groups="account.group_account_invoice"/>
+                </header>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="document_count"/>
+                <field name="matched_count"/>
+                <field name="difference_count" decoration-warning="difference_count &gt; 0"/>
+                <field name="possible_count" decoration-info="possible_count &gt; 0"/>
+                <field name="not_in_books_count" decoration-danger="not_in_books_count &gt; 0"/>
+                <field name="not_in_2b_count" decoration-danger="not_in_2b_count &gt; 0"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="itc_available" optional="show"/>
+                <field name="imported_on" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_gstr2b_return_form" model="ir.ui.view">
+        <field name="name">gstr2b.return.form</field>
+        <field name="model">gstr2b.return</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="action_open_lines" type="object" string="Review Documents" class="btn-primary"/>
+                    <button name="action_match" type="object" string="Match Again" groups="account.group_account_invoice"
+                            help="Compare again after you added or corrected bills."/>
+                    <button name="action_export" type="object" string="Export to Excel" groups="account.group_account_invoice"/>
+                    <button name="action_import" type="object" string="Import a File" groups="account.group_account_invoice"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_lines" type="object" class="oe_stat_button" icon="fa-check"
+                                context="{'gstr2b_status': 'matched'}">
+                            <field name="matched_count" widget="statinfo"/>
+                        </button>
+                        <button name="action_open_lines" type="object" class="oe_stat_button" icon="fa-exclamation-triangle"
+                                context="{'gstr2b_status': 'difference'}">
+                            <field name="difference_count" widget="statinfo"/>
+                        </button>
+                        <button name="action_open_lines" type="object" class="oe_stat_button" icon="fa-question"
+                                context="{'gstr2b_status': 'possible'}">
+                            <field name="possible_count" widget="statinfo"/>
+                        </button>
+                        <button name="action_open_lines" type="object" class="oe_stat_button" icon="fa-book"
+                                context="{'gstr2b_status': 'not_in_books'}">
+                            <field name="not_in_books_count" widget="statinfo"/>
+                        </button>
+                        <button name="action_open_lines" type="object" class="oe_stat_button" icon="fa-file-o"
+                                context="{'gstr2b_status': 'not_in_2b'}">
+                            <field name="not_in_2b_count" widget="statinfo"/>
+                        </button>
+                        <button name="action_open_followups" type="object" class="oe_stat_button" icon="fa-envelope-o">
+                            <field name="followup_count" widget="statinfo" string="To Contact"/>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <div class="alert alert-warning" role="alert" invisible="not file_warnings">
+                        <b>Please check the file:</b>
+                        <field name="file_warnings" nolabel="1" readonly="1"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <label for="date_from" string="Bills Dated"/>
+                            <div class="o_row"><field name="date_from" class="oe_inline"/> to <field name="date_to" class="oe_inline"/></div>
+                            <field name="generated_on"/>
+                            <field name="imported_on"/>
+                            <field name="matched_on"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="document_count"/>
+                            <field name="open_count"/>
+                            <field name="itc_available" help="GST of the documents the file marks as available, less credit notes. Includes reverse charge, where you pay the tax first."/>
+                            <field name="itc_unavailable"/>
+                            <div colspan="2" class="text-muted" invisible="not itc_note"><field name="itc_note" nolabel="1"/></div>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Result" name="result">
+                            <field name="summary" nolabel="1"/>
+                        </page>
+                        <page string="Matching Settings" name="settings">
+                            <p class="text-muted">Change these, save, then press Match Again. The next statement starts with the same settings.</p>
+                            <group>
+                                <group>
+                                    <field name="amount_tolerance"/>
+                                    <field name="date_tolerance" string="Date Tolerance (days)"/>
+                                </group>
+                                <group><field name="frequency"/></group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gstr2b_return" model="ir.actions.act_window">
+        <field name="name">GSTR-2B Statements</field>
+        <field name="res_model">gstr2b.return</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Import your first GSTR-2B</p>
+            <p>1. On the GST portal open <b>Returns Dashboard &#8250; GSTR-2B &#8250; Download</b> and press <b>Generate JSON file to download</b>.</p>
+            <p>2. Here, press <b>Import GSTR-2B</b> and choose the file. It is compared with your posted vendor bills at once.</p>
+            <p>The GSTIN in the file must be the Tax ID of your company. Your bills are only read, never changed.</p>
+        </field>
+    </record>
+</odoo>

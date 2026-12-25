@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gstr2b_followup_list" model="ir.ui.view">
+        <field name="name">gstr2b.followup.list</field>
+        <field name="model">gstr2b.followup</field>
+        <field name="arch" type="xml">
+            <tree create="0" delete="0" edit="0" decoration-muted="state == 'done'">
+                <field name="name"/>
+                <field name="gstin" optional="show"/>
+                <field name="return_id"/>
+                <field name="missing_count" sum="Total"/>
+                <field name="difference_count" sum="Total"/>
+                <field name="unknown_count" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="tax_at_risk" sum="Total"/>
+                <field name="email" optional="show"/>
+                <field name="phone" optional="hide"/>
+                <field name="state" widget="badge" decoration-danger="state == 'todo'" decoration-info="state == 'contacted'"
+                       decoration-success="state == 'done'"/>
+                <button name="action_draft_email" type="object" string="Draft Email" icon="fa-envelope-o"
+                        groups="account.group_account_invoice"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_gstr2b_followup_form" model="ir.ui.view">
+        <field name="name">gstr2b.followup.form</field>
+        <field name="model">gstr2b.followup</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0">
+                <header>
+                    <button name="action_draft_email" type="object" string="Draft Email" class="btn-primary"
+                            groups="account.group_account_invoice" help="Opens the email with its text. You send it."/>
+                    <button name="action_done" type="object" string="Mark Done" invisible="state == 'done'"
+                            groups="account.group_account_invoice"/>
+                    <button name="action_todo" type="object" string="Contact Again" invisible="state == 'todo'"
+                            groups="account.group_account_invoice"/>
+                    <field name="state" widget="statusbar" statusbar_visible="todo,contacted,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="gstin"/>
+                            <field name="partner_id"/>
+                            <field name="email"/>
+                            <field name="phone"/>
+                        </group>
+                        <group>
+                            <field name="return_id"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="tax_at_risk"/>
+                            <field name="missing_count"/>
+                            <field name="difference_count"/>
+                            <field name="unknown_count"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="1">
+                        <tree>
+                            <field name="status" widget="badge" width="180px" decoration-warning="status == 'difference'"
+                                   decoration-danger="status in ('not_in_books', 'not_in_2b')"/>
+                            <field name="doc_type" optional="hide" width="95px"/>
+                            <field name="display_number" class="text-wrap" width="130px"/>
+                            <field name="sort_date" string="Date" width="80px"/>
+                            <field name="in_file" column_invisible="1"/>
+                            <field name="books_number" column_invisible="1"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="tax_signed" string="GST in 2B" invisible="not in_file" width="105px"/>
+                            <field name="books_tax_signed" string="GST in Odoo" invisible="not books_number" width="105px"/>
+                            <field name="differences" class="text-wrap"/>
+                        </tree>
+                    </field>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gstr2b_followup_search" model="ir.ui.view">
+        <field name="name">gstr2b.followup.search</field>
+        <field name="model">gstr2b.followup</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="gstin"/>
+                <field name="return_id"/>
+                <filter name="todo" string="To Contact" domain="[('state', '=', 'todo')]"/>
+                <filter name="contacted" string="Contacted" domain="[('state', '=', 'contacted')]"/>
+                <filter name="missing" string="Bills Not in 2B" domain="[('missing_count', '&gt;', 0)]"/>
+                <group>
+                    <filter name="group_return" string="Statement" context="{'group_by': 'return_id'}"/>
+                    <filter name="group_vendor" string="Vendor" context="{'group_by': 'name'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gstr2b_followup" model="ir.actions.act_window">
+        <field name="name">Vendor Follow-up</field>
+        <field name="res_model">gstr2b.followup</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_todo': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No vendor to contact</p>
+            <p>Vendors appear here when a bill is not in GSTR-2B, differs from it, or is missing from your books.</p>
+        </field>
+    </record>
+</odoo>
