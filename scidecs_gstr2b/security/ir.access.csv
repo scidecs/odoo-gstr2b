@@ -1,0 +1,16 @@
+id,name,model_id,group_id/id,operation,domain
+access_gstr2b_usage_settings,gstr2b.usage.settings system,gstr2b.usage.settings,base.group_system,crud,
+access_gstr2b_return_readonly,gstr2b.return readonly,gstr2b.return,account.group_account_readonly,r,
+access_gstr2b_return_invoice,gstr2b.return invoice,gstr2b.return,account.group_account_invoice,cru,
+access_gstr2b_return_manager,gstr2b.return manager,gstr2b.return,account.group_account_manager,crud,
+access_gstr2b_line_readonly,gstr2b.line readonly,gstr2b.line,account.group_account_readonly,r,
+access_gstr2b_line_invoice,gstr2b.line invoice,gstr2b.line,account.group_account_invoice,crud,
+access_gstr2b_followup_readonly,gstr2b.followup readonly,gstr2b.followup,account.group_account_readonly,r,
+access_gstr2b_followup_invoice,gstr2b.followup invoice,gstr2b.followup,account.group_account_invoice,crud,
+access_gstr2b_import_invoice,gstr2b.import invoice,gstr2b.import,account.group_account_invoice,crud,
+access_gstr2b_link_invoice,gstr2b.link invoice,gstr2b.link,account.group_account_invoice,crud,
+access_gstr2b_ignore_invoice,gstr2b.ignore invoice,gstr2b.ignore,account.group_account_invoice,crud,
+access_gstr2b_export_invoice,gstr2b.export invoice,gstr2b.export,account.group_account_invoice,crud,
+rule_gstr2b_return_company,gstr2b.return multi-company,gstr2b.return,,crud,"[('company_id', 'in', company_ids)]"
+rule_gstr2b_line_company,gstr2b.line multi-company,gstr2b.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_gstr2b_followup_company,gstr2b.followup multi-company,gstr2b.followup,,crud,"[('company_id', 'in', company_ids)]"
