@@ -5,17 +5,17 @@
         <field name="model">gstr2b.followup</field>
         <field name="arch" type="xml">
             <list create="0" delete="0" edit="0" decoration-muted="state == 'done'">
-                <field name="name"/>
-                <field name="gstin" optional="show"/>
-                <field name="return_id"/>
-                <field name="missing_count" sum="Total"/>
-                <field name="difference_count" sum="Total"/>
-                <field name="unknown_count" sum="Total"/>
+                <field name="name" class="text-wrap"/>
+                <field name="gstin" optional="show" width="165px"/>
+                <field name="return_id" class="text-wrap" width="165px"/>
+                <field name="missing_count" sum="Total" width="90px"/>
+                <field name="difference_count" sum="Total" width="110px"/>
+                <field name="unknown_count" sum="Total" width="115px"/>
                 <field name="currency_id" column_invisible="1"/>
-                <field name="tax_at_risk" sum="Total"/>
-                <field name="email" optional="show"/>
+                <field name="tax_at_risk" sum="Total" width="140px"/>
+                <field name="email" optional="hide"/>
                 <field name="phone" optional="hide"/>
-                <field name="state" widget="badge" decoration-danger="state == 'todo'" decoration-info="state == 'contacted'"
+                <field name="state" string="Status" widget="badge" width="110px" decoration-danger="state == 'todo'" decoration-info="state == 'contacted'"
                        decoration-success="state == 'done'"/>
                 <button name="action_draft_email" type="object" string="Draft Email" icon="fa-envelope-o"
                         groups="account.group_account_invoice"/>
