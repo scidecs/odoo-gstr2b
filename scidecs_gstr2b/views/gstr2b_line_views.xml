@@ -8,34 +8,34 @@
                 <header>
                     <button name="action_ignore_wizard" type="object" string="Ignore" groups="account.group_account_invoice"/>
                 </header>
-                <field name="status" widget="badge" width="190px" decoration-success="status == 'matched'"
+                <field name="status" widget="badge" width="175px" decoration-success="status == 'matched'"
                        decoration-warning="status == 'difference'" decoration-info="status in ('possible', 'manual_check')"
                        decoration-danger="status in ('not_in_books', 'not_in_2b')"/>
                 <field name="return_id" optional="hide"/>
-                <field name="vendor_name" widget="text" width="190px"/>
+                <field name="vendor_name" class="text-wrap" width="170px"/>
                 <field name="gstin" optional="hide" width="160px"/>
-                <field name="doc_type" optional="show" width="100px"/>
-                <field name="display_number" widget="text" width="150px"/>
-                <field name="sort_date" string="Date" width="95px"/>
+                <field name="doc_type" optional="show" width="85px"/>
+                <field name="display_number" class="text-wrap" width="130px"/>
+                <field name="sort_date" string="Date" width="80px"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="taxable_signed" string="Taxable in 2B" sum="2B" optional="hide" invisible="not in_file"/>
                 <field name="books_taxable_signed" string="Taxable in Odoo" sum="Odoo" optional="hide" invisible="not books_number"/>
-                <field name="tax_signed" string="GST in 2B" sum="2B" invisible="not in_file" width="115px"/>
-                <field name="books_tax_signed" string="GST in Odoo" sum="Odoo" invisible="not books_number" width="115px"/>
-                <field name="differences" widget="text" optional="show"/>
-                <field name="note" widget="text" optional="show"/>
-                <field name="itc_available" string="ITC" optional="show" width="55px"/>
+                <field name="tax_signed" string="GST in 2B" sum="2B" invisible="not in_file" width="105px"/>
+                <field name="books_tax_signed" string="GST in Odoo" sum="Odoo" invisible="not books_number" width="105px"/>
+                <field name="differences" class="text-wrap" optional="show" width="165px"/>
+                <field name="note" class="text-wrap" optional="show" width="145px"/>
+                <field name="itc_available" string="ITC" optional="show" width="50px"/>
                 <field name="itc_reason" optional="hide"/>
                 <field name="move_id" optional="hide"/>
                 <field name="suggested_move_id" optional="hide"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
                 <field name="in_file" column_invisible="1"/>
                 <field name="books_number" column_invisible="1"/>
-                <button name="action_confirm" type="object" string="Confirm" icon="fa-check" invisible="status != 'possible'"
+                <button name="action_confirm" type="object" title="Confirm this bill" icon="fa-check" invisible="status != 'possible'"
                         groups="account.group_account_invoice"/>
-                <button name="action_refuse" type="object" string="Not This" icon="fa-times" invisible="status != 'possible'"
+                <button name="action_refuse" type="object" title="Not this bill" icon="fa-times" invisible="status != 'possible'"
                         groups="account.group_account_invoice"/>
-                <button name="action_link_wizard" type="object" string="Link" icon="fa-link"
+                <button name="action_link_wizard" type="object" title="Link" icon="fa-link"
                         invisible="status not in ('not_in_books', 'not_in_2b', 'manual_check')"
                         groups="account.group_account_invoice"/>
             </list>
