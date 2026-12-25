@@ -74,7 +74,7 @@ Enterprise `l10n_in_reports` has its own GSTR-2B matching through a GST service 
 
 ## Usage reporting and update alerts
 
-After an install or upgrade from Apps, an administrator is asked once for an email or phone number for update alerts and set-up help. *Skip* sends nothing and is not asked again.
+After an install or upgrade from Apps, an administrator is asked once for an email or phone number for update alerts and set-up help. *Skip* sends no contact details and you are not asked again. The daily usage report is separate: see it, or turn it off, in Updates & Alerts.
 
 The app checks once a day for updates and critical fixes and shows them in *GSTR-2B > Updates & Alerts*. The daily report
 contains an install ID, the Odoo address, company names and country, Odoo and app versions, user counts,
