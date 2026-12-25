@@ -37,7 +37,7 @@
                 <field name="company_id" invisible="1"/>
                 <field name="return_id" invisible="1"/>
                 <group>
-                    <field name="line_id"/>
+                    <field name="line_id" string="Document"/>
                     <field name="partner_id" invisible="not in_file" options="{'no_create': True}"/>
                     <field name="move_id" invisible="not in_file" options="{'no_create': True, 'no_open': True}"
                            domain="[('company_id', 'child_of', company_id), ('state', '=', 'posted'), ('move_type', 'in', ('in_invoice', 'in_refund'))] + ([('commercial_partner_id', '=', partner_id)] if partner_id else [])"/>
