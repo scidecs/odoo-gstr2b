@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gstr2b_line_list" model="ir.ui.view">
+        <field name="name">gstr2b.line.list</field>
+        <field name="model">gstr2b.line</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" edit="0" decoration-muted="status in ('ignored', 'amended', 'rejected', 'other_period')">
+                <header>
+                    <button name="action_ignore_wizard" type="object" string="Ignore" groups="account.group_account_invoice"/>
+                </header>
+                <field name="status" widget="badge" width="175px" decoration-success="status == 'matched'"
+                       decoration-warning="status == 'difference'" decoration-info="status in ('possible', 'manual_check')"
+                       decoration-danger="status in ('not_in_books', 'not_in_2b')"/>
+                <field name="return_id" optional="hide"/>
+                <field name="vendor_name" class="text-wrap" width="170px"/>
+                <field name="gstin" optional="hide" width="160px"/>
+                <field name="doc_type" optional="show" width="85px"/>
+                <field name="display_number" class="text-wrap" width="130px"/>
+                <field name="sort_date" string="Date" width="80px"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="taxable_signed" string="Taxable in 2B" sum="2B" optional="hide" invisible="not in_file"/>
+                <field name="books_taxable_signed" string="Taxable in Odoo" sum="Odoo" optional="hide" invisible="not books_number"/>
+                <field name="tax_signed" string="GST in 2B" sum="2B" invisible="not in_file" width="105px"/>
+                <field name="books_tax_signed" string="GST in Odoo" sum="Odoo" invisible="not books_number" width="105px"/>
+                <field name="differences" class="text-wrap" optional="show" width="165px"/>
+                <field name="note" class="text-wrap" optional="show" width="145px"/>
+                <field name="itc_available" string="ITC" optional="show" width="50px"/>
+                <field name="itc_reason" optional="hide"/>
+                <field name="move_id" optional="hide"/>
+                <field name="suggested_move_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="in_file" column_invisible="1"/>
+                <field name="books_number" column_invisible="1"/>
+                <button name="action_confirm" type="object" title="Confirm this bill" icon="fa-check" invisible="status != 'possible'"
+                        groups="account.group_account_invoice"/>
+                <button name="action_refuse" type="object" title="Not this bill" icon="fa-times" invisible="status != 'possible'"
+                        groups="account.group_account_invoice"/>
+                <button name="action_link_wizard" type="object" title="Link" icon="fa-link"
+                        invisible="status not in ('not_in_books', 'not_in_2b', 'manual_check')"
+                        groups="account.group_account_invoice"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gstr2b_line_form" model="ir.ui.view">
+        <field name="name">gstr2b.line.form</field>
+        <field name="model">gstr2b.line</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0" edit="0">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm This Bill" class="btn-primary"
+                            invisible="status != 'possible'" groups="account.group_account_invoice"/>
+                    <button name="action_refuse" type="object" string="Not This Bill" invisible="status != 'possible'"
+                            groups="account.group_account_invoice"/>
+                    <button name="action_link_wizard" type="object" string="Link" groups="account.group_account_invoice"
+                            invisible="status not in ('not_in_books', 'not_in_2b', 'possible', 'manual_check')"/>
+                    <button name="action_unlink_bill" type="object" string="Unlink Bill" groups="account.group_account_invoice"
+                            invisible="not in_file or not move_id or status == 'ignored'"/>
+                    <button name="action_open_bill" type="object" string="Open Bill" invisible="not move_id and not suggested_move_id"/>
+                    <button name="action_ignore_wizard" type="object" string="Ignore" groups="account.group_account_invoice"
+                            invisible="status in ('ignored', 'amended', 'rejected')"/>
+                    <button name="action_restore" type="object" string="Stop Ignoring" groups="account.group_account_invoice"
+                            invisible="status != 'ignored'"/>
+                    <field name="status" widget="badge" decoration-success="status == 'matched'"
+                           decoration-warning="status == 'difference'" decoration-info="status in ('possible', 'manual_check')"
+                           decoration-danger="status in ('not_in_books', 'not_in_2b')"/>
+                </header>
+                <sheet>
+                    <field name="in_file" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="move_id" invisible="1"/>
+                    <field name="suggested_move_id" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="display_number"/></h1>
+                        <div><field name="vendor_name" class="oe_inline"/> <field name="gstin" class="oe_inline text-muted"/></div>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not differences"><b>Differs:</b> <field name="differences" nolabel="1" class="oe_inline"/></div>
+                    <div class="alert alert-info" role="status" invisible="not note"><field name="note" nolabel="1"/></div>
+                    <group>
+                        <group string="In GSTR-2B" invisible="not in_file">
+                            <field name="number" string="Number"/>
+                            <field name="date" string="Date"/>
+                            <field name="taxable" string="Taxable Value"/>
+                            <field name="igst" string="IGST"/>
+                            <field name="cgst" string="CGST"/>
+                            <field name="sgst" string="SGST"/>
+                            <field name="cess" string="Cess"/>
+                            <field name="tax" string="Total GST"/>
+                            <field name="value" string="Invoice Value"/>
+                        </group>
+                        <group string="In Odoo" invisible="not books_number">
+                            <field name="books_number" string="Number"/>
+                            <field name="books_date" string="Date"/>
+                            <field name="books_taxable" string="Taxable Value"/>
+                            <field name="books_igst" string="IGST"/>
+                            <field name="books_cgst" string="CGST"/>
+                            <field name="books_sgst" string="SGST"/>
+                            <field name="books_cess" string="Cess"/>
+                            <field name="books_tax" string="Total GST"/>
+                            <field name="books_value" string="Bill Total"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="From the File" invisible="not in_file">
+                            <field name="doc_type"/>
+                            <field name="section"/>
+                            <field name="itc_available"/>
+                            <field name="itc_reason" invisible="not itc_reason"/>
+                            <field name="tax_effect"/>
+                            <field name="reverse_charge"/>
+                            <field name="place_of_supply"/>
+                            <field name="port_code" invisible="not port_code"/>
+                            <field name="ims_status" invisible="not ims_status"/>
+                            <field name="supplier_period"/>
+                            <field name="supplier_filed_on"/>
+                            <field name="irn" invisible="not irn"/>
+                        </group>
+                        <group string="Links">
+                            <field name="return_id"/>
+                            <field name="partner_id"/>
+                            <field name="move_id" string="Linked Bill" invisible="not move_id"/>
+                            <field name="link_method" invisible="not link_method"/>
+                            <field name="suggested_move_id" invisible="not suggested_move_id"/>
+                            <field name="original_number" invisible="not original_number"/>
+                            <field name="original_date" invisible="not original_date"/>
+                            <field name="original_line_id" invisible="not original_line_id"/>
+                            <field name="followup_id" invisible="not followup_id"/>
+                            <field name="ignore_reason" invisible="not ignore_reason"/>
+                            <field name="ignore_note" invisible="not ignore_note"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gstr2b_line_search" model="ir.ui.view">
+        <field name="name">gstr2b.line.search</field>
+        <field name="model">gstr2b.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="display_number" string="Number" filter_domain="['|', ('number', 'ilike', self), ('books_number', 'ilike', self)]"/>
+                <field name="vendor_name"/>
+                <field name="gstin"/>
+                <field name="return_id"/>
+                <filter name="open" string="To Check" domain="[('status', 'in', ('difference', 'possible', 'not_in_books', 'not_in_2b', 'manual_check'))]"/>
+                <separator/>
+                <filter name="matched" string="Matched" domain="[('status', '=', 'matched')]"/>
+                <filter name="difference" string="Matched with Differences" domain="[('status', '=', 'difference')]"/>
+                <filter name="possible" string="Possible Match" domain="[('status', '=', 'possible')]"/>
+                <filter name="not_in_books" string="In 2B, Not in Books" domain="[('status', '=', 'not_in_books')]"/>
+                <filter name="not_in_2b" string="In Books, Not in 2B" domain="[('status', '=', 'not_in_2b')]"/>
+                <filter name="manual_check" string="Check by Hand" domain="[('status', '=', 'manual_check')]"/>
+                <filter name="ignored" string="Ignored" domain="[('status', '=', 'ignored')]"/>
+                <separator/>
+                <filter name="itc_no" string="ITC Not Available" domain="[('itc_available', '=', 'no')]"/>
+                <filter name="amended" string="Amendments" domain="[('amendment', '=', True)]"/>
+                <filter name="credit" string="Credit Notes" domain="[('doc_type', '=', 'credit')]"/>
+                <separator/>
+                <filter name="date" date="sort_date"/>
+                <group>
+                    <filter name="group_status" string="Result" context="{'group_by': 'status'}"/>
+                    <filter name="group_vendor" string="Vendor" context="{'group_by': 'vendor_name'}"/>
+                    <filter name="group_return" string="Statement" context="{'group_by': 'return_id'}"/>
+                    <filter name="group_itc" string="ITC Available" context="{'group_by': 'itc_available'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gstr2b_line" model="ir.actions.act_window">
+        <field name="name">Documents</field>
+        <field name="res_model">gstr2b.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No documents here</p>
+            <p>Import a GSTR-2B file, or clear the filter to see all documents.</p>
+        </field>
+    </record>
+</odoo>
