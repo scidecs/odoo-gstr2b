@@ -31,7 +31,7 @@ class Gstr2bFollowup(models.Model):
     tax_at_risk = fields.Monetary(
         string="GST Not Covered", compute="_compute_counts", store=True,
         help="GST on your bills that is not in GSTR-2B, plus the GST your bills have above the vendor's figures.")
-    state = fields.Selection([("done", "Done"), ("contacted", "Contacted"), ("todo", "To Contact")],
+    state = fields.Selection([("todo", "To Contact"), ("contacted", "Contacted"), ("done", "Done")],
                              default="todo", required=True, tracking=True)
 
     @api.depends("line_ids.status", "line_ids.tax", "line_ids.books_tax")

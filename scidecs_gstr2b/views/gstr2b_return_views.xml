@@ -9,14 +9,14 @@
                     <button name="action_import" type="object" string="Import GSTR-2B" class="btn-primary" display="always"
                             groups="account.group_account_invoice"/>
                 </header>
-                <field name="name"/>
+                <field name="name" width="285px"/>
                 <field name="company_id" groups="base.group_multi_company"/>
-                <field name="document_count"/>
-                <field name="matched_count"/>
-                <field name="difference_count" decoration-warning="difference_count &gt; 0"/>
-                <field name="possible_count" decoration-info="possible_count &gt; 0"/>
-                <field name="not_in_books_count" decoration-danger="not_in_books_count &gt; 0"/>
-                <field name="not_in_2b_count" decoration-danger="not_in_2b_count &gt; 0"/>
+                <field name="document_count" string="In 2B" width="65px"/>
+                <field name="matched_count" width="80px"/>
+                <field name="difference_count" width="100px" decoration-warning="difference_count &gt; 0"/>
+                <field name="possible_count" width="80px" decoration-info="possible_count &gt; 0"/>
+                <field name="not_in_books_count" width="110px" decoration-danger="not_in_books_count &gt; 0"/>
+                <field name="not_in_2b_count" width="85px" decoration-danger="not_in_2b_count &gt; 0"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="itc_available" optional="show"/>
                 <field name="imported_on" optional="show"/>
@@ -71,7 +71,7 @@
                         <group>
                             <field name="company_id" groups="base.group_multi_company"/>
                             <label for="date_from" string="Bills Dated"/>
-                            <div class="o_row"><field name="date_from" class="oe_inline"/> to <field name="date_to" class="oe_inline"/></div>
+                            <div class="d-flex gap-1"><field name="date_from" class="w-auto"/><span>to</span><field name="date_to" class="w-auto"/></div>
                             <field name="generated_on"/>
                             <field name="imported_on"/>
                             <field name="matched_on"/>
