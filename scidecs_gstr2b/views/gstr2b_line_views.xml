@@ -12,19 +12,19 @@
                        decoration-warning="status == 'difference'" decoration-info="status in ('possible', 'manual_check')"
                        decoration-danger="status in ('not_in_books', 'not_in_2b')"/>
                 <field name="return_id" optional="hide"/>
-                <field name="vendor_name" class="text-wrap" width="170px"/>
+                <field name="vendor_name" class="text-wrap" width="150px"/>
                 <field name="gstin" optional="hide" width="160px"/>
-                <field name="doc_type" optional="show" width="85px"/>
-                <field name="display_number" class="text-wrap" width="130px"/>
-                <field name="sort_date" string="Date" width="80px"/>
+                <field name="doc_type" optional="hide" width="85px"/>
+                <field name="display_number" class="text-wrap" width="125px"/>
+                <field name="sort_date" string="Date" width="70px"/>
                 <field name="currency_id" column_invisible="1"/>
                 <field name="taxable_signed" string="Taxable in 2B" sum="2B" optional="hide" invisible="not in_file"/>
                 <field name="books_taxable_signed" string="Taxable in Odoo" sum="Odoo" optional="hide" invisible="not books_number"/>
                 <field name="tax_signed" string="GST in 2B" sum="2B" invisible="not in_file" width="105px"/>
                 <field name="books_tax_signed" string="GST in Odoo" sum="Odoo" invisible="not books_number" width="105px"/>
-                <field name="differences" class="text-wrap" optional="show" width="165px"/>
-                <field name="note" class="text-wrap" optional="show" width="145px"/>
-                <field name="itc_available" string="ITC" optional="show" width="50px"/>
+                <field name="differences" class="text-wrap" optional="show" width="145px"/>
+                <field name="note" class="text-wrap" optional="show" width="160px"/>
+                <field name="itc_available" string="ITC" optional="hide" width="50px"/>
                 <field name="itc_reason" optional="hide"/>
                 <field name="move_id" optional="hide"/>
                 <field name="suggested_move_id" optional="hide"/>
@@ -124,7 +124,7 @@
                             <field name="original_number" invisible="not original_number"/>
                             <field name="original_date" invisible="not original_date"/>
                             <field name="original_line_id" invisible="not original_line_id"/>
-                            <field name="followup_id" invisible="not followup_id"/>
+                            <field name="followup_id" string="Follow-up" invisible="not followup_id"/>
                             <field name="ignore_reason" invisible="not ignore_reason"/>
                             <field name="ignore_note" invisible="not ignore_note"/>
                         </group>
