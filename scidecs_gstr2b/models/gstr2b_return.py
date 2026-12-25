@@ -81,14 +81,14 @@ class Gstr2bReturn(models.Model):
                 raise UserError(self.env._("A tolerance cannot be negative."))
 
     # ------------------------------------------------------------------ figures
-    @api.depends("line_ids.status", "line_ids.tax_effect", "line_ids.books_tax", "line_ids.itc_available",
+    @api.depends("line_ids.status", "line_ids.tax_effect", "line_ids.tax_signed", "line_ids.books_tax_signed", "line_ids.itc_available",
                  "followup_ids.state")
     def _compute_counts(self):
         Line = self.env["gstr2b.line"]
         figures = {}
         for ret, status, in_file, count, tax, books in Line._read_group(
                 [("return_id", "in", self.ids)], ["return_id", "status", "in_file"],
-                ["__count", "tax_effect:sum", "books_tax_effect:sum"]):
+                ["__count", "tax_signed:sum", "books_tax_signed:sum"]):
             row = figures.setdefault(ret.id, {}).setdefault(status, [0, 0.0, 0.0, 0])
             row[0] += count
             row[1] += tax
@@ -216,15 +216,7 @@ class Gstr2bReturn(models.Model):
         _ = translator(self.env)
         out = []
         for code, v in warnings:
-            if code == "unknown_table":
-                out.append(_("Table '%s' is in the file but this app does not know it. Check it on the GST portal.", v["table"]))
-            elif code == "bad_row":
-                out.append(_("Not imported: document %(number)s in table %(table)s could not be read.",
-                             number=v["number"], table=v["table"]))
-            elif code == "bad_date":
-                out.append(_("Document %(number)s has a date that could not be read (%(date)s).",
-                             number=v["number"], date=v["date"]))
-            elif code == "repeated":
+            if code == "repeated":
                 out.append(_("Document %(number)s of %(gstin)s is in the file more than once.",
                              number=v["number"], gstin=v["gstin"]))
             elif code == "totals" and not part:

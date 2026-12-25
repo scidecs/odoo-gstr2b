@@ -43,8 +43,18 @@ class Gstr2bImport(models.TransientModel):
         except (zipfile.BadZipFile, RuntimeError, NotImplementedError, OSError):
             raise UserError(self.env._("The ZIP file could not be opened.")) from None
 
-    def _error_text(self, error):
+    def _error_text(self, error, name):
         _ = translator(self.env)
+        if error.code == "unrecognised":
+            rows = [_("Table %(table)s, document %(number)s", table=table, number=number) if number else
+                    _("Table %s", table) for table, number in error.detail]
+            if len(rows) > 10:
+                rows = rows[:10] + [_("and %s more", len(rows) - 10)]
+            return _(
+                "Nothing was imported. %(file)s has parts this app does not recognise, and half a statement would make "
+                "good bills look unreported:\n\n%(parts)s\n\nCheck that this is the unchanged GSTR-2B JSON file from the GST "
+                "portal. If it is, send these table names (not the file) to hello@scidecs.com so we can add them.",
+                file=name, parts="\n".join("- " + row for row in rows))
         return {
             "excel": _("This is not a JSON file. On the GST portal open Returns Dashboard > GSTR-2B > Download and choose "
                        "'Generate JSON file to download'. The Excel file is not supported."),
@@ -68,11 +78,12 @@ class Gstr2bImport(models.TransientModel):
         self.ensure_one()
         check_access(self.env["gstr2b.return"], "create")
         statements = []
+        name = self.filename or ""
         try:
             for name, content in self._json_files():
                 statements.append((name, content, parser.parse(content)))
         except parser.FileError as error:
-            raise UserError(self._error_text(error)) from None
+            raise UserError(self._error_text(error, name)) from None
         statements.sort(key=lambda s: (s[2]["period"][2:], s[2]["period"][:2]))
 
         returns = others = self.env["gstr2b.return"]

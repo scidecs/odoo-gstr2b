@@ -9,4 +9,5 @@ First release for Odoo 17, 18, 19 and 20.
 - Amendments linked to their originals, across periods.
 - Link, unlink, and ignore with a reason.
 - Vendor follow-up with an email draft, and an Excel export.
-- Tested with synthetic files only.
+- A file with parts the app does not recognise is refused with a clear message, never imported in part.
+- Tested with files we made ourselves, not yet with a real file from the GST portal.

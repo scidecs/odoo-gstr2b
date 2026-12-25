@@ -3,8 +3,8 @@
 
 What the tables mean comes from GSTN's own GSTR-2B advisory, manual and FAQ (links in README.md). GSTN's API
 page with the JSON keys is not open to the public, so the keys were cross-checked between independent sources
-(see README.md, "Where the field names come from"). Anything in a file that is not listed here is reported to
-the user and never guessed.
+(see README.md, "Where the field names come from"). A file with anything that is not listed here is refused as a
+whole: half a statement would make good bills look unreported.
 """
 import json
 import re
@@ -35,7 +35,7 @@ MANUAL_SECTIONS = ("isd", "isda", "impg", "impgsez")
 class FileError(Exception):
     """The file cannot be used; the message is for the user. ``code`` picks the translated text."""
 
-    def __init__(self, code, detail=""):
+    def __init__(self, code, detail=()):
         super().__init__(code, detail)
         self.code = code
         self.detail = detail
@@ -105,7 +105,9 @@ def _doc_type(section, doc, original=False):
 
 def _document(section, supplier, doc, rejected):
     _list, number_key, date_key, onumber_key, odate_key = SECTIONS[section]
-    items = [i for i in doc.get("items") or [] if isinstance(i, dict)]
+    items = doc.get("items") or []
+    if not isinstance(items, list) or not all(isinstance(i, dict) for i in items):
+        raise ValueError("items")
     figures = {}
     for key in ("txval",) + HEADS:
         # Files up to September 2024 carry the amounts per tax rate, later ones carry one total per document.
@@ -113,6 +115,8 @@ def _document(section, supplier, doc, rejected):
             figures[key] = round(sum(amount(i.get(key)) for i in items), 2)
         else:
             figures[key] = amount(doc.get(key))
+    if not any(source.get(key) not in (None, "") for source in [doc] + items for key in ("txval",) + HEADS):
+        raise ValueError("no amounts")
     manual = section in ("isd", "isda")
     return {
         "section": section,
@@ -122,7 +126,6 @@ def _document(section, supplier, doc, rejected):
         "vendor_name": text(supplier.get("trdnm")),
         "number": text(doc.get(number_key), 64),
         "date": parse_date(doc.get(date_key)),
-        "raw_date": text(doc.get(date_key), 40),
         "original_number": text(doc.get(onumber_key), 64) if onumber_key else "",
         "original_date": parse_date(doc.get(odate_key)) if odate_key else None,
         "original_type": _doc_type(section, doc, original=True) if onumber_key else None,
@@ -155,7 +158,8 @@ def document_key(doc):
 def parse(content):
     """Return ``{gstin, period, generated_on, version, documents, warnings}``.
 
-    ``warnings`` is a list of ``(code, values)``; the caller turns them into translated text.
+    ``warnings`` is a list of ``(code, values)``; the caller turns them into translated text. A table or a document
+    that cannot be read raises ``FileError("unrecognised")`` with a list of ``(table, number)``.
     """
     if content[:2] == b"PK" or content[:4] == b"\xd0\xcf\x11\xe0":
         raise FileError("excel")
@@ -171,38 +175,39 @@ def parse(content):
     if not PERIOD_RE.match(period):
         raise FileError("no_period", period)
 
-    documents, warnings, seen, totals = [], [], {}, {}
+    documents, warnings, problems, seen, totals = [], [], [], {}, {}
     for block, rejected in (("docdata", False), ("docRejdata", True)):
         tables = root.get(block)
+        if not tables:
+            continue
         if not isinstance(tables, dict):
+            problems.append((block, ""))
             continue
         for section, suppliers in tables.items():
             if not suppliers:
                 continue
             if section not in SECTIONS:
-                warnings.append(("unknown_table", {"table": text(section, 40)}))
+                problems.append((text(section, 40), ""))
                 continue
             list_key = SECTIONS[section][0]
             for supplier in suppliers if isinstance(suppliers, list) else [suppliers]:
                 if not isinstance(supplier, dict):
-                    warnings.append(("bad_row", {"table": section, "number": "?"}))
+                    problems.append((section, "?"))
                     continue
                 docs = supplier.get(list_key) if list_key else [supplier]
                 if not isinstance(docs, list) or not docs:
-                    warnings.append(("bad_row", {"table": section, "number": text(supplier.get("ctin")) or "?"}))
+                    problems.append((section, text(supplier.get("ctin")) or "?"))
                     continue
                 for raw in docs:
                     number = text(raw.get(SECTIONS[section][1])) if isinstance(raw, dict) else ""
                     try:
                         doc = _document(section, supplier, raw, rejected)
                     except (ValueError, TypeError, AttributeError):
-                        warnings.append(("bad_row", {"table": section, "number": number or "?"}))
+                        problems.append((section, number or "?"))
                         continue
-                    if not doc["number"] or not doc["doc_type"]:
-                        warnings.append(("bad_row", {"table": section, "number": number or "?"}))
+                    if not (doc["number"] and doc["doc_type"] and doc["date"] and (doc["gstin"] or section == "impg")):
+                        problems.append((section, number or "?"))
                         continue
-                    if not doc["date"]:
-                        warnings.append(("bad_date", {"number": number, "date": doc["raw_date"] or "-"}))
                     key = document_key(doc)
                     seen[key] = seen.get(key, 0) + 1
                     if seen[key] > 1:
@@ -212,6 +217,8 @@ def parse(content):
                     documents.append(doc)
                     if not rejected:
                         totals[section] = totals.get(section, 0.0) + doc["taxable"]
+    if problems:
+        raise FileError("unrecognised", list(dict.fromkeys(problems)))
     # The statement carries its own supplier-wise totals: use them to notice an incomplete file.
     summary = root.get("cpsumm")
     if isinstance(summary, dict):

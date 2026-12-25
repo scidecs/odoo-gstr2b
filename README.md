@@ -1,7 +1,7 @@
 # GSTR-2B Reconciliation
 
 Compare your Odoo vendor bills with the GSTR-2B statement from the GST portal. Free, LGPL-3, for Odoo 17, 18, 19 and 20,
-Community and Enterprise. Published by [Scidecs](https://www.scidecs.com).
+Community and Enterprise. **Not yet tried with a real file from the GST portal.** Published by [Scidecs](https://www.scidecs.com).
 
 ## What it does
 
@@ -39,10 +39,11 @@ compared with vendor refunds. Bills without GST and bills from overseas vendors 
 
 ## Limits
 
-- **No real GSTR-2B file was available for testing.** All tests use synthetic files. Try one month and compare the totals with the portal.
+- **It has not been tried with a real GSTR-2B file from the GST portal.** All tests use files we made ourselves. Try one month and compare the totals with the portal.
+- A file with a table, date or amount the app does not recognise is refused as a whole and the message names the part. Nothing is imported half.
 - The portal's Excel file is not supported: its column layout could not be confirmed.
 - Imports (IMPG, IMPGSEZ) and ISD credit are listed for a check by hand, not matched automatically.
-- The import amendment tables added from October 2025 and the Rule 37A reversal summary are not read; if the file has a table the app does not know, it says so.
+- The import amendment tables added from October 2025 and the Rule 37A reversal summary are not read. A file that has import amendments is therefore refused; for a file with the reversal summary the app shows a note.
 - One GSTR-2B document links to one bill. If you split an invoice over several bills, use *Ignore* with a note.
 - The app does not connect to the GST portal or IMS, does not decide whether you may claim credit, and does not fill GSTR-3B.
 - Bills need Odoo's Indian GST taxes: home-made taxes without the GST tags count as zero GST.

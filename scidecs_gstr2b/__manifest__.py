@@ -8,6 +8,9 @@ GSTR-2B Reconciliation
 Import the GSTR-2B JSON file from the GST portal and compare it with your vendor bills and refunds: matched, different,
 missing in your books, missing in GSTR-2B. Amendments, credit notes, ITC availability, an Excel export and a ready email
 draft per vendor. Your bills are only read, never changed. Free, for Odoo 17, 18, 19 and 20, Community and Enterprise.
+
+Not yet tried with a real file from the GST portal: tested with files we made ourselves. Compare your first month with the
+portal. A file the app does not recognise is refused with a clear message, never imported in part.
 """,
     "version": "19.0.1.0.0",
     "category": "Accounting",

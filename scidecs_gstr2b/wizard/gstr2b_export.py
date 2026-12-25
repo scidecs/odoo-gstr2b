@@ -64,8 +64,8 @@ class Gstr2bExport(models.TransientModel):
             some = lines.filtered(lambda l, s=status: l.status == s)
             sheet.write_string(row, 0, label)
             sheet.write_number(row, 1, len(some))
-            sheet.write_number(row, 2, sum(some.mapped("tax_effect")), money)
-            sheet.write_number(row, 3, sum(some.mapped("books_tax_effect")), money)
+            sheet.write_number(row, 2, sum(some.mapped("tax_signed")), money)
+            sheet.write_number(row, 3, sum(some.mapped("books_tax_signed")), money)
             row += 1
         row += 1
         for label, value in ((_("ITC available (as in the file)"), ret.itc_available),

@@ -70,17 +70,33 @@ class TestParser(BaseCase):
         amended = {d["number"]: d["original_number"] for d in data["documents"] if d["original_number"]}
         self.assertEqual(amended, {"N2": "N1", "C2": "C1", "E2": "E1", "I2": "I1"})
 
-    def test_nothing_is_dropped_silently(self):
+    def test_unrecognised_parts_refuse_the_file(self):
+        good, gstin = doc("OK", "05-04-2026", 10), "27AAAAA0000A1Z5"
+        no_amounts = {k: v for k, v in good.items() if k not in ("txval", "igst", "cgst", "sgst", "cess")}
+        for tables, problem in (
+                ({"newtable": [{"a": 1}]}, ("newtable", "")),
+                ({"b2b": "text"}, ("b2b", "?")),
+                ({"b2b": [{"ctin": gstin}]}, ("b2b", gstin)),
+                ({"b2b": [supplier(gstin, ["text"])]}, ("b2b", "?")),
+                ({"b2b": [supplier(gstin, [dict(good, inum="")])]}, ("b2b", "?")),
+                ({"b2b": [supplier(gstin, [dict(good, txval="x")])]}, ("b2b", "OK")),
+                ({"b2b": [supplier(gstin, [dict(good, dt="2026-04-05")])]}, ("b2b", "OK")),
+                ({"b2b": [supplier(gstin, [no_amounts])]}, ("b2b", "OK")),
+                ({"b2b": [supplier(gstin, [dict(no_amounts, items=["x"])])]}, ("b2b", "OK")),
+                ({"b2b": [supplier("", [good])]}, ("b2b", "OK")),
+                ({"cdnr": [supplier(gstin, [doc("N", "05-04-2026", 10, key="ntnum", typ="X")], "nt")]}, ("cdnr", "N"))):
+            for blocks in ({"docdata": tables}, {"rejected": tables}):
+                with self.assertRaises(parser.FileError) as caught:
+                    parser.parse(statement(**blocks))
+                self.assertEqual((caught.exception.code, caught.exception.detail), ("unrecognised", [problem]))
+        self.assertFalse(parser.parse(statement(docdata={"newtable": []}))["warnings"], "An empty table has nothing to miss")
+
+    def test_warnings(self):
         good = doc("OK", "05-04-2026", 10)
-        data = parser.parse(statement(docdata={
-            "b2b": [supplier("27AAAAA0000A1Z5", [good, good, doc("", "05-04-2026", 1), "text", dict(good, inum="BAD", txval="x"),
-                                                 dict(good, inum="DAY", dt="2026-04-05")]), "text", {"ctin": "X"}],
-            "newtable": [{"a": 1}]}, itcrev={"a": 1}, cpsumm={"b2b": [{"txval": 5000}]}))
-        self.assertEqual([d["number"] for d in data["documents"]], ["OK", "OK", "DAY"])
-        self.assertEqual(len({d["key"] for d in data["documents"]}), 3)
-        codes = sorted(c for c, _v in data["warnings"])
-        self.assertEqual(codes, ["bad_date", "bad_row", "bad_row", "bad_row", "bad_row", "bad_row", "repeated", "reversal",
-                                 "totals", "unknown_table"])
+        data = parser.parse(statement(docdata={"b2b": [supplier("27AAAAA0000A1Z5", [good, good])]},
+                                      itcrev={"a": 1}, cpsumm={"b2b": [{"txval": 5000}]}))
+        self.assertEqual(len({d["key"] for d in data["documents"]}), 2)
+        self.assertEqual(sorted(c for c, _v in data["warnings"]), ["repeated", "reversal", "totals"])
 
     def test_wrong_files(self):
         for content, code in (

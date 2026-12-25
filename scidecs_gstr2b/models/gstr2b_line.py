@@ -72,6 +72,9 @@ class Gstr2bLine(models.Model):
     sgst = fields.Monetary(string="SGST in 2B", readonly=True)
     cess = fields.Monetary(string="Cess in 2B", readonly=True)
     tax = fields.Monetary(string="GST in 2B", compute="_compute_tax", store=True)
+    # Signed figures: what lists and the statement add up, so that a credit note is subtracted.
+    tax_signed = fields.Monetary(string="GST in 2B (signed)", compute="_compute_tax", store=True)
+    taxable_signed = fields.Monetary(string="Taxable in 2B (signed)", compute="_compute_tax", store=True)
     tax_effect = fields.Monetary(
         string="Effect on ITC", compute="_compute_tax_effect", store=True,
         help="GST of the document with its sign: credit notes are negative, an amendment counts for the change "
@@ -110,7 +113,8 @@ class Gstr2bLine(models.Model):
     books_sgst = fields.Monetary(string="SGST in Odoo", readonly=True)
     books_cess = fields.Monetary(string="Cess in Odoo", readonly=True)
     books_tax = fields.Monetary(string="GST in Odoo", compute="_compute_tax", store=True)
-    books_tax_effect = fields.Monetary(string="GST in Odoo (signed)", compute="_compute_tax", store=True)
+    books_tax_signed = fields.Monetary(string="GST in Odoo (signed)", compute="_compute_tax", store=True)
+    books_taxable_signed = fields.Monetary(string="Taxable in Odoo (signed)", compute="_compute_tax", store=True)
     followup_id = fields.Many2one("gstr2b.followup", readonly=True, ondelete="set null", index=True)
 
     sql_constraints(locals(), (
@@ -123,12 +127,15 @@ class Gstr2bLine(models.Model):
             line.display_number = line.number or line.books_number or "/"
             line.sort_date = line.date or line.books_date
 
-    @api.depends("igst", "cgst", "sgst", "cess", "books_igst", "books_cgst", "books_sgst", "books_cess", "doc_type")
+    @api.depends("igst", "cgst", "sgst", "cess", "books_igst", "books_cgst", "books_sgst", "books_cess", "doc_type",
+                 "taxable", "books_taxable")
     def _compute_tax(self):
         for line in self:
             line.tax = line.igst + line.cgst + line.sgst + line.cess
             line.books_tax = line.books_igst + line.books_cgst + line.books_sgst + line.books_cess
-            line.books_tax_effect = line._sign() * line.books_tax
+            sign = line._sign()
+            line.tax_signed, line.books_tax_signed = sign * line.tax, sign * line.books_tax
+            line.taxable_signed, line.books_taxable_signed = sign * line.taxable, sign * line.books_taxable
 
     @api.depends("tax", "doc_type", "amendment", "in_file", "original_line_id.tax", "original_line_id.doc_type")
     def _compute_tax_effect(self):

@@ -154,9 +154,12 @@ class TestReconcile(AccountTestInvoicingCommon):
             with self.assertRaises(UserError):
                 self.load(content)
         self.assertFalse(self.Return.search([("company_id", "=", self.company.id)]))
-        ret = self.load(statement(docdata={"what": [1], "b2b": [supplier(V1, [doc("1", "bad", 10)])]}))
-        self.assertIn("what", ret.file_warnings)
-        self.assertEqual(ret.line_ids.status, "not_in_books")
+        ret = self.load(statement(docdata={"b2b": [supplier(V1, [doc("1", "05-04-2026", 10)])]}))
+        with self.assertRaises(UserError) as caught:
+            self.load(statement(docdata={"what": [1], "b2b": [supplier(V1, [doc("2", "05-04-2026", 10)])]}), name="odd.json")
+        for part in ("Nothing was imported", "odd.json", "what"):
+            self.assertIn(part, str(caught.exception))
+        self.assertEqual(ret.line_ids.mapped("number"), ["1"], "Not even the readable part of the file")
         with self.assertRaises(UserError):
             ret.amount_tolerance = -1
 
@@ -174,6 +177,25 @@ class TestReconcile(AccountTestInvoicingCommon):
         ret.amount_tolerance = 0
         ret.action_match()
         self.assertIn("Taxable", line.differences)
+
+    def test_list_totals_match_the_statement(self):
+        """Credit notes are subtracted, in the groups of the list as on the statement and in the export."""
+        self.bill(self.v2, "S1", "2026-04-05", 1000, self.igst18)
+        self.bill(self.v2, "S2", "2026-04-06", 100, self.igst18, "in_refund")
+        ret = self.load(statement(docdata={
+            "b2b": [supplier(V2, [doc("S1", "05-04-2026", 1000, igst=180)])],
+            "cdnr": [supplier(V2, [doc("S2", "06-04-2026", 100, igst=18, key="ntnum", typ="C")], "nt")]}))
+        arch = etree.fromstring(self.env.ref("scidecs_gstr2b.view_gstr2b_line_list").arch)
+        summed = arch.xpath("//field[@sum]/@name")
+        self.assertEqual(len(summed), 4)
+        self.assertEqual(set(arch.xpath("//field/@name")) & {"tax", "books_tax", "taxable", "books_taxable"}, set())
+        [(status, *totals)] = self.env["gstr2b.line"]._read_group(
+            [("return_id", "=", ret.id)], ["status"], ["%s:sum" % name for name in summed])
+        self.assertEqual(status, "matched")
+        self.assertEqual(dict(zip(summed, totals)), {
+            "taxable_signed": 900, "books_taxable_signed": 900, "tax_signed": 162, "books_tax_signed": 162})
+        self.assertEqual(ret.summary.count(ret._money(162)), 2)
+        self.assertEqual(ret.itc_available, 162)
 
     def test_wrong_tax_type_is_a_difference(self):
         self.bill(self.v2, "H1", "2026-04-05", 1000, self.gst18)

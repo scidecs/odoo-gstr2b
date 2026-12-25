@@ -57,14 +57,17 @@
                     </group>
                     <field name="line_ids" readonly="1">
                         <list>
-                            <field name="status" widget="badge"/>
-                            <field name="doc_type"/>
-                            <field name="display_number"/>
-                            <field name="sort_date"/>
+                            <field name="status" widget="badge" width="190px" decoration-warning="status == 'difference'"
+                                   decoration-danger="status in ('not_in_books', 'not_in_2b')"/>
+                            <field name="doc_type" width="95px"/>
+                            <field name="display_number" widget="text" width="140px"/>
+                            <field name="sort_date" string="Date" width="80px"/>
+                            <field name="in_file" column_invisible="1"/>
+                            <field name="books_number" column_invisible="1"/>
                             <field name="currency_id" column_invisible="1"/>
-                            <field name="tax"/>
-                            <field name="books_tax"/>
-                            <field name="differences"/>
+                            <field name="tax_signed" string="GST in 2B" invisible="not in_file" width="105px"/>
+                            <field name="books_tax_signed" string="GST in Odoo" invisible="not books_number" width="105px"/>
+                            <field name="differences" widget="text"/>
                         </list>
                     </field>
                 </sheet>
